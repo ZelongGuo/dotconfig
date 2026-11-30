@@ -32,6 +32,10 @@ export conda="/data/opt/miniconda/etc/profile.d/conda.sh"
 export PATH=/usr/local/texlive/2026/bin/x86_64-linux:$PATH
 
 # -------------------------------------------------------------------
+# --- PyCharm ---
+export PATH=/home/zelong/opt/pycharm-2026.3.0.2/bin:$PATH
+
+# -------------------------------------------------------------------
 # --- GMT (if used on Linux) ---
 # Uncomment and adjust the path for your Linux system
 # export GMTHOME=$HOME/this_gmt
