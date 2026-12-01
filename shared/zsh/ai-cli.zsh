@@ -5,6 +5,7 @@
 #   2. cc/ccseislip launch Claude Code in a temporary Conda environment and
 #      inject the selected model profile.
 #   3. cx/cxseislip launch Codex CLI in a temporary Conda environment.
+#   4. kimi launches Kimi Code CLI in the temporary Conda environment.
 #
 # This file never reads or modifies ~/.claude/settings.json. Standard Claude
 # Code configuration, including the Status Line, plugins, and permissions,
@@ -167,7 +168,7 @@ _ai_load_claude_profile() {
 # subshell:
 #   - it inherits the current directory and terminal;
 #   - conda activate modifies only this temporary shell;
-#   - Claude/Codex, their shell commands, and subagents inherit the activated env;
+#   - Claude/Codex/Kimi, their shell commands, and subagents inherit the activated env;
 #   - the original Tmux pane keeps its previous Conda state after the CLI exits.
 _ai_launch() (
     local tool="$1"
@@ -192,10 +193,10 @@ _ai_launch() (
         return 1
     }
 
-    # Resolve the executable after Conda activation so the CLI and every child
-    # process observe the same PATH.
+    # Resolve only a PATH executable after Conda activation so a same-named
+    # launcher function cannot shadow the CLI and every child observes its PATH.
     local executable
-    executable=$(command -v "$tool") || {
+    executable=$(whence -p "$tool") || {
         _ai_error "$tool is not installed"
         return 1
     }
@@ -210,9 +211,11 @@ _ai_launch() (
         exec "$executable" --model "$_AI_CLAUDE_MODEL" "$@"
     fi
 
-    # Codex does not use Claude model profiles; it inherits only the selected
-    # Conda environment.
-    print -r -- "Codex CLI | conda: $CONDA_DEFAULT_ENV"
+    # Codex and Kimi do not use Claude model profiles; they inherit only the
+    # selected Conda environment.
+    local display_name="Codex CLI"
+    [[ "$tool" == "kimi" ]] && display_name="Kimi Code CLI"
+    print -r -- "$display_name | conda: $CONDA_DEFAULT_ENV"
     print -r -- "cwd: $PWD"
     exec "$executable" "$@"
 )
@@ -238,4 +241,8 @@ cx() {
 
 cxseislip() {
     _ai_launch codex seislip "$@"
+}
+
+kimi() {
+    _ai_launch kimi temp "$@"
 }
